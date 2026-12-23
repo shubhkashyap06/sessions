@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AARAV — 8-Bit Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070918;
+      --bg-sky-top: #0c102b;
+      --bg-sky-bot: #1c194a;
+      --panel-bg: #0f1433;
+      --panel-bg-alt: #161d46;
+      --gold: #ffd84d;
+      --gold-shadow: #c84b11;
+      --cyan: #38f2ff;
+      --lime: #52ff6d;
+      --pink: #ff4fa3;
+      --red: #ff3b5c;
+      --white: #f4f4f8;
+      --muted: #98a2d4;
+      --border-light: #e6ecff;
+      --border-dark: #2f3b7d;
+      --font-pixel: 'Press Start 2P', 'Courier New', Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--white);
+      font-family: var(--font-pixel);
+      overflow-x: hidden;
+      image-rendering: pixelated;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background:
+        linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-bot) 68%, #261a4f 86%, #130f2b 100%);
+      position: relative;
+    }
+
+    /* Animated Starfield Canvas */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Retro horizon grid at bottom */
+    .horizon-grid {
+      position: fixed;
+      left: -20%;
+      right: -20%;
+      bottom: 0;
+      height: 22vh;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(56, 242, 255, 0.25) 0%, rgba(56, 242, 255, 0.0) 100%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 79, 163, 0.22) 0px,
+          rgba(255, 79, 163, 0.22) 2px,
+          transparent 2px,
+          transparent 48px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(56, 242, 255, 0.24) 0px,
+          rgba(56, 242, 255, 0.24) 2px,
+          transparent 2px,
+          transparent 24px
+        );
+      transform: perspective(260px) rotateX(62deg);
+      transform-origin: bottom center;
+      opacity: 0.65;
+    }
+
+    /* Pixel mountains silhouette */
+    .mountains {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 14vh;
+      height: 80px;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+      background-repeat: repeat-x;
+      background-position: bottom left;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 64 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23110d2b' d='M0 16V12h4v-2h4V8h4V6h4v2h4v2h4v2h4V8h4V4h4V2h4v2h4v4h4v2h4v2h4v2h4v2H0z'/%3E%3C/svg%3E");
+      background-size: 320px 80px;
+    }
+
+    /* Subtle CRT scanline overlay */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.16) 0px,
+          rgba(0, 0, 0, 0.16) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      transition: opacity 0.2s ease;
+    }
+
+    body.crt-off .crt-overlay {
+      opacity: 0;
+    }
+
+    /* Screen glow vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 49;
+      background: radial-gradient(circle at center, transparent 60%, rgba(4, 5, 16, 0.58) 100%);
+    }
+
+    /* Main arcade wrapper */
+    .arcade-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 820px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 16px 24px;
+    }
+
+    /* Top HUD */
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 10px 14px;
+      background: rgba(7, 9, 24, 0.85);
+      border: 3px solid var(--border-dark);
+      box-shadow:
+        0 0 0 2px #000,
+        inset 0 -3px 0 #18204c;
+      font-size: 10px;
+      line-height: 1.5;
+      letter-spacing: 0.5px;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+    }
+
+    .hud-item span.label {
+      color: var(--cyan);
+      margin-right: 4px;
+    }
+
+    .hud-item span.value {
+      color: var(--white);
+    }
+
+    .hud-lives {
+      color: var(--red);
+      letter-spacing: 2px;
+    }
+
+    .hud-toggles {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: var(--white);
+      background: #171e46;
+      border: 2px solid var(--cyan);
+      padding: 6px 8px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 #000;
+      transition: transform 0.08s, background 0.1s;
+    }
+
+    .chip-btn:hover,
+    .chip-btn:focus-visible {
+      background: #23306d;
+      outline: none;
+    }
+
+    .chip-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .chip-btn.off {
+      border-color: var(--muted);
+      color: var(--muted);
+    }
+
+    /* Central screen area */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 0 12px;
+    }
+
+    .screen {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: screenIn 0.18s steps(3) both;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes screenIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Title Start Screen */
+    .hero-sprite {
+      margin-bottom: 14px;
+      animation: bob 2.2s steps(2) infinite;
+      filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.65));
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .title-wrap {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: clamp(28px, 6.5vw, 52px);
+      line-height: 1.18;
+      color: var(--gold);
+      text-shadow:
+        4px 4px 0 var(--gold-shadow),
+        8px 8px 0 #3a0f00;
+      letter-spacing: 2px;
+    }
+
+    .game-subtitle {
+      margin: 12px 0 0;
+      font-size: clamp(9px, 2vw, 12px);
+      color: var(--cyan);
+      text-shadow: 2px 2px 0 #082038;
+      letter-spacing: 1.5px;
+    }
+
+    .press-start-btn {
+      font-family: var(--font-pixel);
+      background: transparent;
+      border: none;
+      color: var(--white);
+      font-size: clamp(13px, 2.8vw, 18px);
+      letter-spacing: 2px;
+      margin: 6px 0 22px;
+      padding: 8px 16px;
+      cursor: pointer;
+      text-shadow: 3px 3px 0 #000;
+      animation: blink 1s steps(1) infinite;
+    }
+
+    .press-start-btn:hover,
+    .press-start-btn:focus-visible {
+      color: var(--gold);
+      outline: none;
+    }
+
+    @keyframes blink {
+      0%, 54% { opacity: 1; }
+      55%, 100% { opacity: 0.08; }
+    }
+
+    /* Pixel Menu Box */
+    .pixel-box {
+      width: 100%;
+      max-width: 680px;
+      background: var(--panel-bg);
+      border: 4px solid var(--border-light);
+      box-shadow:
+        0 0 0 4px #000,
+        inset 0 0 0 4px var(--border-dark),
+        8px 8px 0 rgba(0, 0, 0, 0.55);
+      padding: 22px 20px;
+      position: relative;
+    }
+
+    .menu-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      font-family: var(--font-pixel);
+      font-size: clamp(12px, 2.5vw, 15px);
+      padding: 14px 16px;
+      color: var(--white);
+      background: rgba(10, 14, 38, 0.72);
+      border: 3px solid var(--border-dark);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      transition: background 0.1s, border-color 0.1s, transform 0.08s;
+      min-height: 56px;
+    }
+
+    .menu-item:focus-visible {
+      outline: 2px dashed var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .menu-item .cursor {
+      width: 18px;
+      flex-shrink: 0;
+      color: var(--gold);
+      opacity: 0;
+      transform: translateX(-2px);
+    }
+
+    .menu-item .menu-text {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .menu-item .menu-sub {
+      font-size: 9px;
+      color: var(--muted);
+    }
+
+    .menu-item .menu-tag {
+      font-size: 8px;
+      padding: 4px 6px;
+      border: 2px solid var(--border-dark);
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .menu-item.selected {
+      background: #1f2861;
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 4px 4px 0 #5a2200;
+      transform: translateX(4px);
+    }
+
+    .menu-item.selected .cursor {
+      opacity: 1;
+      animation: cursorBounce 0.55s steps(2) infinite;
+    }
+
+    .menu-item.selected .menu-sub {
+      color: var(--white);
+    }
+
+    .menu-item.selected .menu-tag {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .menu-item[data-target="boss"].selected {
+      border-color: var(--red);
+      color: var(--pink);
+      box-shadow: 4px 4px 0 #590a1f;
+    }
+
+    .menu-item[data-target="boss"].selected .cursor {
+      color: var(--red);
+    }
+
+    .menu-item[data-target="boss"].selected .menu-tag {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    @keyframes cursorBounce {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(4px); }
+    }
+
+    /* Sub-screen Header */
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 3px dashed var(--border-dark);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: clamp(13px, 2.8vw, 18px);
+      color: var(--gold);
+      text-shadow: 2px 2px 0 var(--gold-shadow);
+    }
+
+    .panel-title.boss-title {
+      color: var(--red);
+      text-shadow: 2px 2px 0 #4d0014;
+    }
+
+    .badge {
+      font-size: 8px;
+      padding: 5px 8px;
+      background: #1a2458;
+      border: 2px solid var(--cyan);
+      color: var(--cyan);
+    }
+
+    .badge.boss {
+      border-color: var(--red);
+      color: var(--red);
+      background: #2f0d1b;
+    }
+
+    .badge.cleared {
+      border-color: var(--lime);
+      color: var(--lime);
+      background: #0d2b18;
+    }
+
+    /* About Me Grid */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .avatar-card {
+      background: #090d24;
+      border: 3px solid var(--cyan);
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: 4px 4px 0 #000;
+    }
+
+    .avatar-name {
+      margin: 8px 0 4px;
+      font-size: 11px;
+      color: var(--gold);
+    }
+
+    .avatar-role {
+      margin: 0;
+      font-size: 7px;
+      line-height: 1.5;
+      color: var(--cyan);
+    }
+
+    .dialogue-text {
+      margin: 0 0 16px;
+      font-size: 10px;
+      line-height: 1.9;
+      color: var(--white);
+    }
+
+    .stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 98px 1fr 38px;
+      gap: 8px;
+      align-items: center;
+      font-size: 8px;
+    }
+
+    .stat-bar {
+      height: 12px;
+      background: #080b1f;
+      border: 2px solid var(--border-dark);
+      padding: 1px;
+    }
+
+    .stat-fill {
+      height: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--fill-color, var(--cyan)) 0px,
+        var(--fill-color, var(--cyan)) 6px,
+        rgba(0, 0, 0, 0.25) 6px,
+        rgba(0, 0, 0, 0.25) 8px
+      );
+    }
+
+    /* Levels Grid */
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .level-card {
+      font-family: var(--font-pixel);
+      background: #0a0e28;
+      border: 3px solid var(--border-dark);
+      padding: 14px 10px;
+      color: var(--white);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      box-shadow: 4px 4px 0 #000;
+      transition: transform 0.08s, border-color 0.1s, background 0.1s;
+    }
+
+    .level-card:hover,
+    .level-card:focus-visible {
+      outline: none;
+      background: #141c4a;
+    }
+
+    .level-card.selected {
+      border-color: var(--gold);
+      background: #1d2760;
+      transform: translateY(-3px);
+      box-shadow: 4px 7px 0 #5a2200;
+    }
+
+    .level-num {
+      font-size: 8px;
+      color: var(--cyan);
+    }
+
+    .level-name {
+      font-size: 11px;
+      color: var(--gold);
+    }
+
+    .level-stars {
+      font-size: 9px;
+      color: var(--lime);
+      letter-spacing: 2px;
+    }
+
+    .level-detail {
+      background: #090d24;
+      border: 3px solid var(--cyan);
+      padding: 14px 16px;
+      min-height: 112px;
+      box-shadow: inset 0 0 0 2px #0f294d;
+    }
+
+    .level-detail-title {
+      margin: 0 0 8px;
+      font-size: 11px;
+      color: var(--gold);
+    }
+
+    .level-detail p {
+      margin: 0 0 10px;
+      font-size: 9px;
+      line-height: 1.9;
+      color: var(--white);
+    }
+
+    .level-perk {
+      font-size: 8px;
+      color: var(--lime);
+    }
+
+    /* Final Boss Screen */
+    .boss-panel {
+      border-color: var(--red);
+      box-shadow:
+        0 0 0 4px #000,
+        inset 0 0 0 4px #5c1228,
+        8px 8px 0 rgba(0, 0, 0, 0.65);
+    }
+
+    .boss-panel.hit {
+      animation: bossShake 0.22s steps(2);
+    }
+
+    @keyframes bossShake {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-6px, 2px); }
+      50% { transform: translate(6px, -2px); }
+      75% { transform: translate(-4px, 0); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .boss-arena {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .boss-sprite-wrap {
+      background: radial-gradient(circle, #3d0f24 0%, #110814 75%);
+      border: 3px solid var(--red);
+      padding: 12px;
+      text-align: center;
+      box-shadow: 4px 4px 0 #000;
+    }
+
+    .boss-sprite-wrap svg {
+      animation: bob 1.4s steps(2) infinite;
+    }
+
+    .boss-hp-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8px;
+      margin-bottom: 6px;
+      color: var(--pink);
+    }
+
+    .boss-hp-bar {
+      width: 100%;
+      height: 16px;
+      background: #1a060e;
+      border: 3px solid var(--border-light);
+      padding: 2px;
+      margin-bottom: 12px;
+    }
+
+    .boss-hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--red) 0%, #ff8c42 100%);
+      transition: width 0.22s steps(4);
+    }
+
+    .boss-hp-fill.cleared {
+      background: linear-gradient(90deg, var(--lime) 0%, var(--cyan) 100%);
+    }
+
+    .boss-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .skill-pill {
+      font-size: 8px;
+      padding: 6px 8px;
+      background: #1e1033;
+      border: 2px solid var(--pink);
+      color: var(--white);
+    }
+
+    .boss-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    /* Action / Back Buttons */
+    .arcade-btn {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      padding: 11px 14px;
+      border: 3px solid var(--border-light);
+      background: #1a2458;
+      color: var(--white);
+      cursor: pointer;
+      box-shadow: 4px 4px 0 #000;
+      transition: transform 0.08s, background 0.1s;
+    }
+
+    .arcade-btn:hover,
+    .arcade-btn:focus-visible {
+      background: #273785;
+      border-color: var(--gold);
+      color: var(--gold);
+      outline: none;
+    }
+
+    .arcade-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 #000;
+    }
+
+    .arcade-btn.attack {
+      background: #b51f3b;
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .arcade-btn.attack:hover,
+    .arcade-btn.attack:focus-visible {
+      background: #d8294a;
+      color: var(--white);
+    }
+
+    .panel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 3px dashed var(--border-dark);
+    }
+
+    .hint-text {
+      font-size: 8px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Bottom controls bar */
+    .controls-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      text-align: center;
+      font-size: 8px;
+      color: var(--muted);
+      line-height: 1.8;
+      letter-spacing: 0.4px;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    .controls-footer kbd {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      padding: 2px 5px;
+      background: #141a3f;
+      border: 2px solid var(--border-dark);
+      color: var(--gold);
+      margin: 0 2px;
+    }
+
+    .credit-line {
+      margin-top: 8px;
+      font-size: 8px;
+      color: #6c77ad;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 620px) {
+      .arcade-shell {
+        padding: 10px 10px 18px;
+      }
+
+      .hud {
+        font-size: 8px;
+        padding: 8px 10px;
+      }
+
+      .pixel-box {
+        padding: 16px 12px;
+      }
+
+      .about-grid,
+      .boss-arena {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .avatar-card,
+      .boss-sprite-wrap {
+        max-width: 180px;
+        margin: 0 auto;
+      }
+
+      .stat-row {
+        grid-template-columns: 82px 1fr 34px;
+        font-size: 7px;
+      }
+
+      .levels-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .level-card {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 12px 14px;
+        text-align: left;
+      }
+
+      .level-card svg {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+      }
+
+      .level-card-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 0 8px;
+      }
+
+      .boss-actions {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="mountains" aria-hidden="true"></div>
+  <div class="horizon-grid" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <div class="arcade-shell">
+    <!-- Top Arcade HUD -->
+    <header class="hud" aria-label="Game HUD">
+      <div class="hud-stats">
+        <div class="hud-item">
+          <span class="label">1P</span>
+          <span class="value">AARAV</span>
+        </div>
+        <div class="hud-item">
+          <span class="label">SCORE</span>
+          <span class="value" id="hud-score">0000</span>
+        </div>
+        <div class="hud-item">
+          <span class="label">HI</span>
+          <span class="value">9999</span>
+        </div>
+        <div class="hud-item" aria-label="3 lives">
+          <span class="hud-lives">♥♥♥</span>
+        </div>
+      </div>
+      <div class="hud-toggles">
+        <button class="chip-btn" id="btn-sfx" type="button" aria-pressed="true">SFX:ON</button>
+        <button class="chip-btn" id="btn-crt" type="button" aria-pressed="true">CRT:ON</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- ==================== TITLE / START SCREEN ==================== -->
+      <section class="screen active" id="screen-menu" aria-label="Start Menu">
+        <!-- Pixel Art Game Controller Hero -->
+        <div class="hero-sprite" aria-hidden="true">
+          <svg width="96" height="60" viewBox="0 0 24 15" shape-rendering="crispEdges">
+            <rect x="4" y="2" width="16" height="10" fill="#1b2458" />
+            <rect x="2" y="4" width="20" height="8" fill="#1b2458" />
+            <rect x="2" y="10" width="5" height="4" fill="#1b2458" />
+            <rect x="17" y="10" width="5" height="4" fill="#1b2458" />
+            <rect x="4" y="1" width="16" height="1" fill="#38f2ff" />
+            <rect x="1" y="4" width="1" height="8" fill="#38f2ff" />
+            <rect x="22" y="4" width="1" height="8" fill="#38f2ff" />
+            <rect x="2" y="14" width="5" height="1" fill="#38f2ff" />
+            <rect x="17" y="14" width="5" height="1" fill="#38f2ff" />
+            <rect x="7" y="12" width="10" height="1" fill="#38f2ff" />
+            <!-- D-pad -->
+            <rect x="5" y="5" width="2" height="5" fill="#ffd84d" />
+            <rect x="3.5" y="6.5" width="5" height="2" fill="#ffd84d" />
+            <!-- Center Start/Select -->
+            <rect x="10" y="8" width="2" height="1" fill="#98a2d4" />
+            <rect x="13" y="8" width="2" height="1" fill="#98a2d4" />
+            <!-- Buttons -->
+            <rect x="17" y="5" width="2" height="2" fill="#ff3b5c" />
+            <rect x="15" y="7" width="2" height="2" fill="#52ff6d" />
+            <rect x="19" y="7" width="2" height="2" fill="#ffd84d" />
+            <!-- Cable notch -->
+            <rect x="11" y="0" width="2" height="2" fill="#ffd84d" />
+          </svg>
+        </div>
+
+        <div class="title-wrap">
+          <h1 class="game-title">AARAV</h1>
+          <p class="game-subtitle">★ 8-BIT PORTFOLIO EDITION ★</p>
+        </div>
+
+        <button class="press-start-btn" id="btn-press-start" type="button">
+          PRESS START
+        </button>
+
+        <nav aria-label="Main Menu" style="width:100%; display:flex; justify-content:center;">
+          <ul class="menu-list" id="menu-list" role="menu">
+            <li role="none">
+              <button class="menu-item selected" type="button" role="menuitem" data-target="about" data-index="0">
+                <span class="cursor" aria-hidden="true">▶</span>
+                <span class="menu-text">
+                  <span>START</span>
+                  <span class="menu-sub">ABOUT ME</span>
+                </span>
+                <span class="menu-tag">1P INFO</span>
+              </button>
+            </li>
+            <li role="none">
+              <button class="menu-item" type="button" role="menuitem" data-target="levels" data-index="1">
+                <span class="cursor" aria-hidden="true">▶</span>
+                <span class="menu-text">
+                  <span>LEVELS</span>
+                  <span class="menu-sub">CRICKET • SKETCHING • CODING</span>
+                </span>
+                <span class="menu-tag">3 STAGES</span>
+              </button>
+            </li>
+            <li role="none">
+              <button class="menu-item" type="button" role="menuitem" data-target="boss" data-index="2">
+                <span class="cursor" aria-hidden="true">▶</span>
+                <span class="menu-text">
+                  <span>FINAL BOSS</span>
+                  <span class="menu-sub">DREAM: GAME DESIGNER</span>
+                </span>
+                <span class="menu-tag">! WARNING</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </section>
+
+      <!-- ==================== START: ABOUT ME ==================== -->
+      <section class="screen" id="screen-about" aria-label="About Me">
+        <div class="pixel-box">
+          <div class="panel-header">
+            <h2 class="panel-title">▶ PLAYER PROFILE</h2>
+            <span class="badge cleared">STATUS: READY</span>
+          </div>
+
+          <div class="about-grid">
+            <div class="avatar-card">
+              <!-- Pixel Art Avatar for Aarav -->
+              <svg width="96" height="96" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                <!-- Hair -->
+                <rect x="4" y="1" width="8" height="3" fill="#231c3d" />
+                <rect x="3" y="2" width="10" height="2" fill="#231c3d" />
+                <rect x="3" y="4" width="1" height="2" fill="#231c3d" />
+                <rect x="12" y="4" width="1" height="2" fill="#231c3d" />
+                <!-- Face -->
+                <rect x="4" y="4" width="8" height="5" fill="#d99666" />
+                <!-- Eyes -->
+                <rect x="5" y="6" width="2" height="1" fill="#0d0f24" />
+                <rect x="9" y="6" width="2" height="1" fill="#0d0f24" />
+                <rect x="5" y="5" width="1" height="1" fill="#ffffff" />
+                <rect x="9" y="5" width="1" height="1" fill="#ffffff" />
+                <!-- Smile -->
+                <rect x="7" y="8" width="2" height="1" fill="#732e2e" />
+                <!-- Headset band -->
+                <rect x="3" y="3" width="1" height="4" fill="#38f2ff" />
+                <rect x="12" y="3" width="1" height="4" fill="#38f2ff" />
+                <!-- Hoodie -->
+                <rect x="3" y="10" width="10" height="5" fill="#ff3b5c" />
+                <rect x="5" y="10" width="6" height="5" fill="#1f2861" />
+                <rect x="7" y="12" width="2" height="2" fill="#ffd84d" />
+                <!-- Neck -->
+                <rect x="6" y="9" width="4" height="1" fill="#b8764b" />
+              </svg>
+              <p class="avatar-name">AARAV</p>
+              <p class="avatar-role">CLASS: BUILDER<br />QUEST: GAME DEV</p>
+            </div>
+
+            <div>
+              <p class="dialogue-text">
+                HI, I'M <span style="color:var(--gold)">AARAV</span>! WELCOME TO MY 8-BIT WORLD.
+                I LOVE PLAYING <span style="color:var(--lime)">CRICKET</span>,
+                <span style="color:var(--cyan)">SKETCHING</span> NEW CHARACTERS,
+                AND <span style="color:var(--pink)">CODING</span> INTERACTIVE IDEAS.
+                MY MAIN QUEST? BECOMING A GAME DESIGNER!
+              </p>
+
+              <div class="stats-list">
+                <div class="stat-row">
+                  <span>CREATIVITY</span>
+                  <div class="stat-bar"><div class="stat-fill" style="width:94%; --fill-color:#ffd84d;"></div></div>
+                  <span>94</span>
+                </div>
+                <div class="stat-row">
+                  <span>CRICKET</span>
+                  <div class="stat-bar"><div class="stat-fill" style="width:90%; --fill-color:#52ff6d;"></div></div>
+                  <span>90</span>
+                </div>
+                <div class="stat-row">
+                  <span>SKETCHING</span>
+                  <div class="stat-bar"><div class="stat-fill" style="width:88%; --fill-color:#38f2ff;"></div></div>
+                  <span>88</span>
+                </div>
+                <div class="stat-row">
+                  <span>CODING</span>
+                  <div class="stat-bar"><div class="stat-fill" style="width:85%; --fill-color:#ff4fa3;"></div></div>
+                  <span>85</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-footer">
+            <button class="arcade-btn" type="button" data-back>◄ BACK</button>
+            <span class="hint-text">ESC / BACKSPACE TO MENU</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== LEVELS: HOBBIES ==================== -->
+      <section class="screen" id="screen-levels" aria-label="Levels - Hobbies">
+        <div class="pixel-box">
+          <div class="panel-header">
+            <h2 class="panel-title">▶ SELECT LEVEL</h2>
+            <span class="badge">WORLD 1: HOBBIES</span>
+          </div>
+
+          <div class="levels-grid" id="levels-grid">
+            <!-- Level 1: Cricket -->
+            <button class="level-card selected" type="button" data-level="0">
+              <svg width="48" height="48" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                <!-- Cricket bat -->
+                <rect x="3" y="1" width="2" height="4" fill="#38f2ff" />
+                <rect x="4" y="4" width="2" height="2" fill="#231c3d" />
+                <rect x="5" y="5" width="3" height="2" fill="#ffd84d" />
+                <rect x="6" y="6" width="3" height="2" fill="#ffd84d" />
+                <rect x="7" y="7" width="3" height="3" fill="#e0a932" />
+                <rect x="8" y="8" width="3" height="3" fill="#ffd84d" />
+                <rect x="9" y="9" width="3" height="3" fill="#e0a932" />
+                <rect x="10" y="11" width="2" height="2" fill="#c87b1a" />
+                <!-- Cricket ball -->
+                <rect x="11" y="2" width="3" height="3" fill="#ff3b5c" />
+                <rect x="12" y="2" width="1" height="3" fill="#ffd84d" />
+                <rect x="11" y="3" width="3" height="1" fill="#f4f4f8" />
+                <!-- Ground shadow -->
+                <rect x="2" y="14" width="12" height="1" fill="#52ff6d" />
+              </svg>
+              <div class="level-card-info">
+                <span class="level-num">LVL 01</span>
+                <span class="level-name">CRICKET</span>
+              </div>
+              <span class="level-stars">★★★</span>
+            </button>
+
+            <!-- Level 2: Sketching -->
+            <button class="level-card" type="button" data-level="1">
+              <svg width="48" height="48" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                <!-- Sketchpad -->
+                <rect x="2" y="2" width="9" height="12" fill="#f4f4f8" />
+                <rect x="3" y="3" width="7" height="10" fill="#d9e4ff" />
+                <!-- Doodle -->
+                <rect x="4" y="5" width="5" height="1" fill="#1b2458" />
+                <rect x="4" y="7" width="4" height="1" fill="#38f2ff" />
+                <rect x="4" y="9" width="5" height="2" fill="#ff4fa3" />
+                <!-- Pencil -->
+                <rect x="11" y="3" width="2" height="2" fill="#ff4fa3" />
+                <rect x="10" y="5" width="2" height="2" fill="#ffd84d" />
+                <rect x="9" y="7" width="2" height="2" fill="#ffd84d" />
+                <rect x="8" y="9" width="2" height="2" fill="#e0a932" />
+                <rect x="7" y="11" width="2" height="1" fill="#f4d0b0" />
+                <rect x="6" y="12" width="1" height="1" fill="#0d0f24" />
+              </svg>
+              <div class="level-card-info">
+                <span class="level-num">LVL 02</span>
+                <span class="level-name">SKETCHING</span>
+              </div>
+              <span class="level-stars">★★★</span>
+            </button>
+
+            <!-- Level 3: Coding -->
+            <button class="level-card" type="button" data-level="2">
+              <svg width="48" height="48" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                <!-- Monitor -->
+                <rect x="1" y="2" width="14" height="9" fill="#38f2ff" />
+                <rect x="2" y="3" width="12" height="7" fill="#090d24" />
+                <!-- Code brackets </> -->
+                <rect x="4" y="5" width="1" height="1" fill="#52ff6d" />
+                <rect x="3" y="6" width="1" height="1" fill="#52ff6d" />
+                <rect x="4" y="7" width="1" height="1" fill="#52ff6d" />
+                <rect x="7" y="5" width="1" height="3" fill="#ffd84d" />
+                <rect x="11" y="5" width="1" height="1" fill="#52ff6d" />
+                <rect x="12" y="6" width="1" height="1" fill="#52ff6d" />
+                <rect x="11" y="7" width="1" height="1" fill="#52ff6d" />
+                <!-- Stand & keyboard -->
+                <rect x="6" y="11" width="4" height="2" fill="#98a2d4" />
+                <rect x="3" y="13" width="10" height="2" fill="#e6ecff" />
+                <rect x="4" y="14" width="8" height="1" fill="#1b2458" />
+              </svg>
+              <div class="level-card-info">
+                <span class="level-num">LVL 03</span>
+                <span class="level-name">CODING</span>
+              </div>
+              <span class="level-stars">★★☆</span>
+            </button>
+          </div>
+
+          <div class="level-detail" id="level-detail" aria-live="polite">
+            <h3 class="level-detail-title" id="level-detail-title">LVL 01 — CRICKET</h3>
+            <p id="level-detail-desc">
+              Strategy, timing, and teamwork on the pitch! Whether chasing runs or defending a total, cricket keeps my reflexes sharp and spirit high.
+            </p>
+            <div class="level-perk" id="level-detail-perk">+25 FOCUS  •  +20 TEAMWORK</div>
+          </div>
+
+          <div class="panel-footer">
+            <button class="arcade-btn" type="button" data-back>◄ BACK</button>
+            <span class="hint-text">◄ ► OR TAP A LEVEL</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== FINAL BOSS: DREAM CAREER ==================== -->
+      <section class="screen" id="screen-boss" aria-label="Final Boss - Dream Career">
+        <div class="pixel-box boss-panel" id="boss-panel">
+          <div class="panel-header">
+            <h2 class="panel-title boss-title">! FINAL BOSS !</h2>
+            <span class="badge boss" id="boss-badge">DREAM UNLOCK</span>
+          </div>
+
+          <div class="boss-arena">
+            <div class="boss-sprite-wrap">
+              <!-- Crowned Arcade Boss SVG -->
+              <svg width="96" height="96" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                <!-- Crown -->
+                <rect x="4" y="1" width="1" height="2" fill="#ffd84d" />
+                <rect x="7" y="0" width="2" height="3" fill="#ffd84d" />
+                <rect x="11" y="1" width="1" height="2" fill="#ffd84d" />
+                <rect x="4" y="2" width="8" height="2" fill="#ffd84d" />
+                <!-- Helmet / Boss Head -->
+                <rect x="2" y="4" width="12" height="9" fill="#ff3b5c" />
+                <rect x="3" y="5" width="10" height="7" fill="#230b1c" />
+                <!-- Glowing Eyes -->
+                <rect x="4" y="7" width="3" height="2" fill="#ffd84d" />
+                <rect x="9" y="7" width="3" height="2" fill="#ffd84d" />
+                <rect x="5" y="7" width="1" height="1" fill="#ffffff" />
+                <rect x="10" y="7" width="1" height="1" fill="#ffffff" />
+                <!-- Pixel Grin / Speaker Grille -->
+                <rect x="4" y="10" width="8" height="1" fill="#38f2ff" />
+                <rect x="5" y="11" width="2" height="1" fill="#38f2ff" />
+                <rect x="9" y="11" width="2" height="1" fill="#38f2ff" />
+                <!-- Horns / Joysticks -->
+                <rect x="1" y="5" width="1" height="3" fill="#ffd84d" />
+                <rect x="14" y="5" width="1" height="3" fill="#ffd84d" />
+                <rect x="4" y="13" width="3" height="2" fill="#c84b11" />
+                <rect x="9" y="13" width="3" height="2" fill="#c84b11" />
+              </svg>
+            </div>
+
+            <div>
+              <h3 class="level-detail-title" style="color:var(--gold); margin-bottom:8px;">
+                GAME DESIGNER
+              </h3>
+              <div class="boss-hp-label">
+                <span>QUEST PROGRESS</span>
+                <span id="boss-hp-text">100 / 100 HP</span>
+              </div>
+              <div class="boss-hp-bar">
+                <div class="boss-hp-fill" id="boss-hp-fill" style="width:100%;"></div>
+              </div>
+              <p class="dialogue-text" id="boss-desc" style="margin-bottom:10px; font-size:9px;">
+                MY ULTIMATE GOAL IS TO DESIGN UNFORGETTABLE VIDEO GAMES — BLENDING
+                <span style="color:var(--cyan)">SKETCHING</span>,
+                <span style="color:var(--pink)">STORY</span>, AND
+                <span style="color:var(--lime)">CODING</span> INTO PLAYABLE WORLDS.
+              </p>
+
+              <div class="boss-skills">
+                <span class="skill-pill">WORLD BUILDING</span>
+                <span class="skill-pill">LEVEL DESIGN</span>
+                <span class="skill-pill">PIXEL ART</span>
+                <span class="skill-pill">PROTOTYPING</span>
+              </div>
+
+              <div class="boss-actions">
+                <button class="arcade-btn attack" id="btn-boss-hit" type="button">
+                  ⚔ LEVEL UP!
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-footer">
+            <button class="arcade-btn" type="button" data-back>◄ BACK</button>
+            <span class="hint-text">ENTER / SPACE TO LEVEL UP</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Controls Legend -->
+    <footer class="controls-footer">
+      <div>
+        <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> MOVE
+        &nbsp;•&nbsp;
+        <kbd>ENTER</kbd> SELECT
+        &nbsp;•&nbsp;
+        <kbd>ESC</kbd> BACK
+        &nbsp;•&nbsp;
+        TAP ANY ITEM
+      </div>
+      <div class="credit-line">© 2026 AARAV • INSERT COIN TO CONTINUE</div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= WEB AUDIO API 8-BIT SFX ================= */
+      let audioCtx = null;
+      let sfxEnabled = true;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            audioCtx = new Ctx();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type, volume, endFreq, delay) {
+        if (!sfxEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime + (delay || 0);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'square';
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq) {
+          osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+        }
+        gain.gain.setValueAtTime(volume || 0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      }
+
+      function sfxMove() {
+        playTone(460, 0.045, 'square', 0.055, 580, 0);
+      }
+
+      function sfxSelect() {
+        playTone(660, 0.06, 'square', 0.08, 660, 0);
+        playTone(880, 0.11, 'square', 0.08, 990, 0.06);
+      }
+
+      function sfxBack() {
+        playTone(440, 0.07, 'square', 0.065, 260, 0);
+      }
+
+      function sfxHit() {
+        playTone(220, 0.08, 'sawtooth', 0.09, 90, 0);
+        playTone(520, 0.06, 'square', 0.05, 740, 0.04);
+      }
+
+      function sfxVictory() {
+        playTone(523.25, 0.09, 'square', 0.075, 523.25, 0.0);
+        playTone(659.25, 0.09, 'square', 0.075, 659.25, 0.09);
+        playTone(783.99, 0.09, 'square', 0.075, 783.99, 0.18);
+        playTone(1046.5, 0.24, 'square', 0.085, 1046.5, 0.27);
+      }
+
+      /* ================= STARFIELD BACKGROUND ================= */
+      const canvas = document.getElementById('starfield');
+      const ctx2d = canvas.getContext('2d');
+      let stars = [];
+
+      function resizeStars() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const count = Math.min(90, Math.floor((canvas.width * canvas.height) / 14000));
+        stars = [];
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.floor(Math.random() * canvas.width),
+            y: Math.floor(Math.random() * canvas.height * 0.78),
+            size: Math.random() > 0.78 ? 3 : 2,
+            speed: 0.08 + Math.random() * 0.22,
+            phase: Math.random() * Math.PI * 2,
+            color: i % 7 === 0 ? '#38f2ff' : i % 11 === 0 ? '#ffd84d' : '#f4f4f8'
+          });
+        }
+      }
+
+      function drawStars(t) {
+        ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const twinkle = 0.45 + 0.55 * Math.abs(Math.sin(t * 0.0015 + s.phase));
+          ctx2d.globalAlpha = twinkle;
+          ctx2d.fillStyle = s.color;
+          ctx2d.fillRect(Math.floor(s.x), Math.floor(s.y), s.size, s.size);
+        }
+        ctx2d.globalAlpha = 1;
+        requestAnimationFrame(drawStars);
+      }
+
+      window.addEventListener('resize', resizeStars);
+      resizeStars();
+      requestAnimationFrame(drawStars);
+
+      /* ================= GAME STATE ================= */
+      const screens = {
+        menu: document.getElementById('screen-menu'),
+        about: document.getElementById('screen-about'),
+        levels: document.getElementById('screen-levels'),
+        boss: document.getElementById('screen-boss')
+      };
+
+      const menuButtons = Array.from(document.querySelectorAll('#menu-list .menu-item'));
+      const levelButtons = Array.from(document.querySelectorAll('#levels-grid .level-card'));
+      const scoreEl = document.getElementById('hud-score');
+      const btnSfx = document.getElementById('btn-sfx');
+      const btnCrt = document.getElementById('btn-crt');
+      const btnPressStart = document.getElementById('btn-press-start');
+
+      const levelData = [
+        {
+          title: 'LVL 01 — CRICKET',
+          desc: 'Strategy, timing, and teamwork on the pitch! Whether chasing runs or defending a total, cricket keeps my reflexes sharp and spirit high.',
+          perk: '+25 FOCUS  •  +20 TEAMWORK'
+        },
+        {
+          title: 'LVL 02 — SKETCHING',
+          desc: 'Turning blank pages into characters, maps, and cool concept art! Sketching is where all my wildest game worlds start.',
+          perk: '+30 IMAGINATION  •  +20 ART'
+        },
+        {
+          title: 'LVL 03 — CODING',
+          desc: 'Writing logic, squashing bugs, and bringing ideas to life on screen. Every line of code unlocks a brand-new superpower!',
+          perk: '+30 LOGIC  •  +25 BUILD SPEED'
+        }
+      ];
+
+      let currentScreen = 'menu';
+      let menuIndex = 0;
+      let levelIndex = 0;
+      let score = 0;
+      let visitedScreens = { menu: true };
+      let bossHp = 100;
+
+      function addScore(points) {
+        score = Math.min(9999, score + points);
+        scoreEl.textContent = String(score).padStart(4, '0');
+      }
+
+      function updateMenuSelection() {
+        menuButtons.forEach(function (btn, idx) {
+          btn.classList.toggle('selected', idx === menuIndex);
+        });
+      }
+
+      function updateLevelSelection(playSound) {
+        levelButtons.forEach(function (btn, idx) {
+          btn.classList.toggle('selected', idx === levelIndex);
+        });
+        const data = levelData[levelIndex];
+        document.getElementById('level-detail-title').textContent = data.title;
+        document.getElementById('level-detail-desc').textContent = data.desc;
+        document.getElementById('level-detail-perk').textContent = data.perk;
+        if (playSound) {
+          sfxMove();
+        }
+      }
+
+      function openScreen(name, fromMenu) {
+        if (!screens[name]) return;
+        currentScreen = name;
+        Object.keys(screens).forEach(function (key) {
+          screens[key].classList.toggle('active', key === name);
+        });
+        if (!visitedScreens[name]) {
+          visitedScreens[name] = true;
+          addScore(100);
+        }
+        if (fromMenu) {
+          sfxSelect();
+        }
+      }
+
+      function goBackToMenu() {
+        if (currentScreen !== 'menu') {
+          sfxBack();
+          openScreen('menu', false);
+        }
+      }
+
+      /* ================= MENU INTERACTIONS ================= */
+      menuButtons.forEach(function (btn, idx) {
+        btn.addEventListener('click', function () {
+          menuIndex = idx;
+          updateMenuSelection();
+          openScreen(btn.dataset.target, true);
+        });
+        btn.addEventListener('pointerenter', function (e) {
+          if (e.pointerType === 'mouse' && menuIndex !== idx) {
+            menuIndex = idx;
+            updateMenuSelection();
+            sfxMove();
+          }
+        });
+      });
+
+      btnPressStart.addEventListener('click', function () {
+        const target = menuButtons[menuIndex].dataset.target;
+        openScreen(target, true);
+      });
+
+      /* ================= LEVEL INTERACTIONS ================= */
+      levelButtons.forEach(function (btn, idx) {
+        btn.addEventListener('click', function () {
+          levelIndex = idx;
+          updateLevelSelection(false);
+          sfxSelect();
+          addScore(25);
+        });
+      });
+
+      /* ================= BACK BUTTONS ================= */
+      document.querySelectorAll('[data-back]').forEach(function (btn) {
+        btn.addEventListener('click', goBackToMenu);
+      });
+
+      /* ================= BOSS INTERACTION ================= */
+      const bossPanel = document.getElementById('boss-panel');
+      const bossHpFill = document.getElementById('boss-hp-fill');
+      const bossHpText = document.getElementById('boss-hp-text');
+      const bossBadge = document.getElementById('boss-badge');
+      const bossDesc = document.getElementById('boss-desc');
+      const btnBossHit = document.getElementById('btn-boss-hit');
+
+      function triggerBossAction() {
+        if (bossHp > 0) {
+          bossHp = Math.max(0, bossHp - 25);
+          bossHpFill.style.width = bossHp + '%';
+          bossHpText.textContent = bossHp + ' / 100 HP';
+          bossPanel.classList.remove('hit');
+          void bossPanel.offsetWidth;
+          bossPanel.classList.add('hit');
+          addScore(150);
+
+          if (bossHp === 0) {
+            bossHpFill.style.width = '100%';
+            bossHpFill.classList.add('cleared');
+            bossHpText.textContent = 'UNLOCKED!';
+            bossBadge.textContent = 'VICTORY ★';
+            bossBadge.classList.remove('boss');
+            bossBadge.classList.add('cleared');
+            bossDesc.innerHTML =
+              '<span style="color:var(--lime)">STAGE CLEAR!</span> AARAV IS ON THE PATH TO BECOMING A <span style="color:var(--gold)">GAME DESIGNER</span>. PRESS AGAIN TO REPLAY THE QUEST!';
+            btnBossHit.textContent = '↻ REPLAY BOSS';
+            sfxVictory();
+          } else {
+            sfxHit();
+          }
+        } else {
+          bossHp = 100;
+          bossHpFill.style.width = '100%';
+          bossHpFill.classList.remove('cleared');
+          bossHpText.textContent = '100 / 100 HP';
+          bossBadge.textContent = 'DREAM UNLOCK';
+          bossBadge.classList.remove('cleared');
+          bossBadge.classList.add('boss');
+          bossDesc.innerHTML =
+            'MY ULTIMATE GOAL IS TO DESIGN UNFORGETTABLE VIDEO GAMES — BLENDING <span style="color:var(--cyan)">SKETCHING</span>, <span style="color:var(--pink)">STORY</span>, AND <span style="color:var(--lime)">CODING</span> INTO PLAYABLE WORLDS.';
+          btnBossHit.textContent = '⚔ LEVEL UP!';
+          sfxSelect();
+        }
+      }
+
+      btnBossHit.addEventListener('click', triggerBossAction);
+
+      /* ================= TOGGLES ================= */
+      btnSfx.addEventListener('click', function () {
+        sfxEnabled = !sfxEnabled;
+        btnSfx.textContent = sfxEnabled ? 'SFX:ON' : 'SFX:OFF';
+        btnSfx.classList.toggle('off', !sfxEnabled);
+        btnSfx.setAttribute('aria-pressed', String(sfxEnabled));
+        if (sfxEnabled) sfxSelect();
+      });
+
+      btnCrt.addEventListener('click', function () {
+        const off = document.body.classList.toggle('crt-off');
+        btnCrt.textContent = off ? 'CRT:OFF' : 'CRT:ON';
+        btnCrt.classList.toggle('off', off);
+        btnCrt.setAttribute('aria-pressed', String(!off));
+        sfxMove();
+      });
+
+      /* ================= KEYBOARD CONTROLS ================= */
+      window.addEventListener('keydown', function (e) {
+        const key = e.key;
+
+        if (key === 'm' || key === 'M') {
+          btnSfx.click();
+          return;
+        }
+        if (key === 'c' || key === 'C') {
+          btnCrt.click();
+          return;
+        }
+
+        if (currentScreen === 'menu') {
+          if (key === 'ArrowDown' || key === 's' || key === 'S') {
+            e.preventDefault();
+            menuIndex = (menuIndex + 1) % menuButtons.length;
+            updateMenuSelection();
+            sfxMove();
+          } else if (key === 'ArrowUp' || key === 'w' || key === 'W') {
+            e.preventDefault();
+            menuIndex = (menuIndex - 1 + menuButtons.length) % menuButtons.length;
+            updateMenuSelection();
+            sfxMove();
+          } else if (key === 'Enter' || key === ' ') {
+            if (document.activeElement && document.activeElement.classList.contains('chip-btn')) {
+              return;
+            }
+            e.preventDefault();
+            openScreen(menuButtons[menuIndex].dataset.target, true);
+          }
+        } else if (currentScreen === 'levels') {
+          if (key === 'ArrowRight' || key === 'ArrowDown' || key === 'd' || key === 'D') {
+            e.preventDefault();
+            levelIndex = (levelIndex + 1) % levelButtons.length;
+            updateLevelSelection(true);
+          } else if (key === 'ArrowLeft' || key === 'ArrowUp' || key === 'a' || key === 'A') {
+            e.preventDefault();
+            levelIndex = (levelIndex - 1 + levelButtons.length) % levelButtons.length;
+            updateLevelSelection(true);
+          } else if (key === 'Enter' || key === ' ') {
+            e.preventDefault();
+            sfxSelect();
+            addScore(25);
+          } else if (key === 'Escape' || key === 'Backspace') {
+            e.preventDefault();
+            goBackToMenu();
+          }
+        } else if (currentScreen === 'boss') {
+          if (key === 'Enter' || key === ' ') {
+            e.preventDefault();
+            triggerBossAction();
+          } else if (key === 'Escape' || key === 'Backspace') {
+            e.preventDefault();
+            goBackToMenu();
+          }
+        } else if (currentScreen === 'about') {
+          if (key === 'Escape' || key === 'Backspace' || key === 'Enter') {
+            e.preventDefault();
+            goBackToMenu();
+          }
+        }
+      });
+
+      /* Initialize */
+      updateMenuSelection();
+      updateLevelSelection(false);
+    })();
+  </script>
+</body>
+</html>
